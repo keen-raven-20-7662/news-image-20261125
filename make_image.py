@@ -68,20 +68,14 @@ draw_text("WEDNESDAY - THE WORLD IN ONE DAY", F(30, True), W // 2, 96, CREAM, ce
 # ---------------------------------------------------------------- lead panel
 rect(0, 130, W, 460, outline=NAVY, width=2)
 
-# drawn scene on the left half of the lead panel
-rect(0, 300, 512, 380, fill=SEA)  # dark sea band
-d.polygon([(30, 378), (30, 350), (140, 328), (390, 328), (432, 350), (432, 378)],
-          fill=GREY)  # tanker hull
-rect(150, 294, 210, 328, fill=DARKGREY)  # stern superstructure
-rect(205, 258, 231, 292, fill=GREYFUR)  # funnel
-d.polygon([(440, 352), (414, 306), (446, 306), (440, 212)], fill=FLAME)  # flame
-d.polygon([(440, 352), (430, 322), (440, 322), (435, 288), (440, 288), (438, 266)],
-          fill=FLAME2)  # inner flame
-d.ellipse([300, 180, 348, 216], fill=SMOKE)
-d.ellipse([238, 146, 284, 182], fill=SMOKE)
-d.ellipse([380, 150, 424, 188], fill=SMOKE)
-d.ellipse([85, 354, 105, 374], fill=MINE)
-d.ellipse([90, 359, 100, 369], fill=(50, 54, 60))
+# illustration on the left half of the lead panel (scene box x 0..512, y 130..460)
+# crop window 300..1715 of the 2736x912 illustration keeps the naval mine
+# (x ~330..580) and the flames (x ~1070..1650) both in frame; 5% start would
+# cut the flames off at 57%.
+lead = Image.open("assets/lead-hormuz.png").convert("RGB")
+crop = lead.crop((300, 0, 300 + 1415, 912)).resize((512, 330), Image.LANCZOS)
+img.paste(crop, (0, 130))
+rect(0, 130, W, 460, outline=NAVY, width=2)  # redraw panel border over paste
 
 # headline text on the right half of the lead panel
 draw_text("MIDDLE EAST - ENERGY", F(22, True), 530, 172, RED)
@@ -103,10 +97,12 @@ body_a = ("Drones set two Russian oil refineries ablaze overnight; Russian strik
           "Kyiv and Odesa kill and wound civilians.")
 for i, line in enumerate(wrap(body_a, F(27), 370)):
     draw_text(line, F(27), 22, 514 + i * 29, NAVY)
-# icon: refinery tanks with flame (top right)
-d.rectangle([398, 478, 442, 522], fill=DARKGREY)
-d.rectangle([446, 484, 496, 522], fill=GREY)
-d.polygon([(422, 482), (396, 438), (446, 438)], fill=FLAME)
+# icon: refinery — two storage tanks plus a taller column with a flame,
+# inside box (396,474)-(490,600), clear of headline and body text
+d.polygon([(414, 500), (404, 478), (424, 478)], fill=FLAME)  # flame on column
+d.rectangle([404, 500, 424, 596], fill=DARKGREY)  # tall column
+d.rounded_rectangle([430, 540, 460, 596], radius=6, fill=DARKGREY)  # tank 1
+d.rounded_rectangle([464, 548, 486, 596], radius=6, fill=GREY)  # tank 2
 
 # panel B: ECONOMY / MARKETS PLUNGE (top-right), y0=460
 panel(520, 460, 1016, 695)
@@ -116,10 +112,12 @@ body_b = ("Asia stocks tumble: Seoul -6.2%, Tokyo -2.8% as AI shares slide. "
           "On Wall Street the Dow closes above 50,000 for the first time.")
 for i, line in enumerate(wrap(body_b, F(27), 400)):
     draw_text(line, F(27), 534, 516 + i * 29, NAVY)
-# icon: falling red chart line
-d.line([956, 510, 1010, 510], fill=GREY, width=3)
-d.line([956, 502, 956, 510], fill=GREY, width=3)
-d.line([956, 502, 974, 462, 990, 480, 1006, 424], fill=RED, width=5)
+# icon: falling chart — axes plus a bold red plunging polyline with arrowhead,
+# inside box (908,474)-(1002,560), clear of headline and body text
+d.line([(916, 548), (994, 548)], fill=GREY, width=3)  # x axis
+d.line([(916, 486), (916, 548)], fill=GREY, width=3)  # y axis
+d.line([(924, 490), (946, 512), (962, 500), (988, 538)], fill=RED, width=5)
+d.polygon([(988, 538), (976, 534), (986, 548)], fill=RED)  # arrowhead
 
 # panel C: TECHNOLOGY / HUAWEI CONVICTED (bottom-left), y0=695
 panel(8, 695, 504, 930)
@@ -129,12 +127,13 @@ body_c = ("A US jury convicts China's Huawei of stealing trade secrets and bank 
           "but acquits it of racketeering.")
 for i, line in enumerate(wrap(body_c, F(27), 380)):
     draw_text(line, F(27), 22, 749 + i * 29, NAVY)
-# icon: smartphone rectangle with chip (top right)
-d.rectangle([446, 701, 496, 759], fill=DARKGREY)
-d.rectangle([450, 705, 492, 755], fill=(60, 70, 90))
-d.rectangle([462, 717, 478, 729], fill=(200, 200, 210))
-d.line([462, 729, 478, 729], fill=(160, 160, 170), width=2)
-d.line([470, 717, 470, 729], fill=(160, 160, 170), width=2)
+# icon: smartphone — navy outline with screen and a centered chip with pins,
+# inside box (420,709)-(490,790), clear of headline and body text
+d.rounded_rectangle([432, 716, 478, 784], radius=6, outline=NAVY, width=3, fill=DARKGREY)
+d.rectangle([438, 724, 472, 776], fill=(60, 70, 90))  # screen
+d.rectangle([448, 740, 464, 756], fill=(200, 200, 210))  # chip
+d.line([(448, 748), (464, 748)], fill=(160, 160, 170), width=2)  # chip pin row
+d.line([(456, 740), (456, 756)], fill=(160, 160, 170), width=2)  # chip pin column
 
 # panel D: SPACE / SHENZHOU-24 DOCKS (bottom-right), y0=695
 panel(520, 695, 1016, 930)
@@ -144,10 +143,19 @@ body_d = ("China's Shenzhou-24 docks with the Tiangong station, carrying Pakista
           "astronaut into orbit.")
 for i, line in enumerate(wrap(body_d, F(27), 400)):
     draw_text(line, F(27), 534, 749 + i * 29, NAVY)
-# icon: rocket and station (top right)
-d.polygon([(469, 704), (481, 704), (481, 746), (469, 746)], fill=DARKGREY)
-d.polygon([(469, 746), (481, 746), (475, 704)], fill=RED)
-d.rectangle([452, 746, 500, 756], fill=GREY)
+# icon: rocket beside a tiny space station, inside box (920,760)-(1002,860).
+# (The v1 rocket was drawn at x 452..500 — inside the Huawei panel, not this one.)
+# rocket: nose, body, window, fins, flame
+d.polygon([(938, 786), (946, 764), (954, 786)], fill=RED)  # nose
+d.rectangle([938, 786, 954, 832], fill=DARKGREY)  # body
+d.ellipse([942, 800, 950, 808], fill=CREAM)  # window
+d.polygon([(938, 832), (930, 848), (938, 844)], fill=RED)  # left fin
+d.polygon([(954, 832), (962, 848), (954, 844)], fill=RED)  # right fin
+d.polygon([(942, 832), (946, 850), (950, 832)], fill=FLAME)  # flame below
+# station: horizontal bar with a solar panel at each end
+d.rectangle([968, 802, 994, 810], fill=GREY)  # bar
+d.rectangle([958, 794, 968, 818], fill=NAVY)  # left solar panel
+d.rectangle([994, 794, 1000, 818], fill=NAVY)  # right solar panel
 
 # ---------------------------------------------------------------- ticker band
 rect(0, 930, W, 1024, fill=(232, 226, 214))
