@@ -69,11 +69,11 @@ draw_text("WEDNESDAY - THE WORLD IN ONE DAY", F(30, True), W // 2, 96, CREAM, ce
 rect(0, 130, W, 460, outline=NAVY, width=2)
 
 # illustration on the left half of the lead panel (scene box x 0..512, y 130..460)
-# crop window 300..1715 of the 2736x912 illustration keeps the naval mine
-# (x ~330..580) and the flames (x ~1070..1650) both in frame; 5% start would
-# cut the flames off at 57%.
+# crop window 250..1665 of the 2736x912 illustration keeps the naval mine
+# (x ~330..580) and the flames (x ~1070..1650) both fully in frame with a
+# small margin on each side (at 300 the mine's spikes touched the left edge).
 lead = Image.open("assets/lead-hormuz.png").convert("RGB")
-crop = lead.crop((300, 0, 300 + 1415, 912)).resize((512, 330), Image.LANCZOS)
+crop = lead.crop((250, 0, 250 + 1415, 912)).resize((512, 330), Image.LANCZOS)
 img.paste(crop, (0, 130))
 rect(0, 130, W, 460, outline=NAVY, width=2)  # redraw panel border over paste
 
